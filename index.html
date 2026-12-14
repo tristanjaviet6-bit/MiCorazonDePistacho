@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Para mi Gruñoncita</title>
+
+  <!-- Tipografías elegantes y románticas de Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS para utilidades responsivas -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* Configuración base y prevención de scroll */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #070b19;
+      font-family: 'Playfair Display', Georgia, serif;
+      user-select: none;
+    }
+
+    /* Lienzo a pantalla completa */
+    #lilyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* Contenedor del mensaje romántico debajo del lirio */
+    #messageContainer {
+      position: fixed;
+      left: 50%;
+      bottom: 6vh;
+      transform: translate(-50%, 18px);
+      width: 92%;
+      max-width: 720px;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 2.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 10;
+    }
+
+    #messageContainer.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Línea decorativa sutil */
+    .ornament-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 12px auto;
+      opacity: 0.78;
+    }
+
+    .ornament-line span.line {
+      height: 1px;
+      width: 48px;
+      background: linear-gradient(90deg, transparent, rgba(255, 224, 236, 0.7), transparent);
+    }
+
+    .ornament-line span.dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #ffd9a0;
+      box-shadow: 0 0 10px #ffd9a0, 0 0 18px rgba(255, 192, 220, 0.8);
+    }
+
+    /* Cita principal en serif cursiva marfil cálido */
+    .romantic-quote {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      color: #fff6f2;
+      letter-spacing: 0.015em;
+      line-height: 1.45;
+      text-shadow:
+        0 0 14px rgba(255, 226, 214, 0.52),
+        0 0 30px rgba(240, 175, 215, 0.3),
+        0 2px 10px rgba(7, 11, 25, 0.88);
+      animation: softGlow 4.5s ease-in-out infinite alternate;
+    }
+
+    /* Dedicatoria destacada en tipografía manuscrita rosa dorado / crema cálido */
+    .romantic-dedication {
+      font-family: 'Great Vibes', 'Playfair Display', cursive;
+      font-style: normal;
+      font-weight: 400;
+      color: #ffe2cc;
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+      text-shadow:
+        0 0 18px rgba(255, 200, 170, 0.72),
+        0 0 34px rgba(255, 175, 210, 0.42),
+        0 2px 10px rgba(7, 11, 25, 0.85);
+    }
+
+    @keyframes softGlow {
+      0% {
+        text-shadow:
+          0 0 12px rgba(255, 210, 230, 0.48),
+          0 0 28px rgba(240, 175, 215, 0.28),
+          0 2px 10px rgba(7, 11, 25, 0.85);
+      }
+      100% {
+        text-shadow:
+          0 0 20px rgba(255, 225, 240, 0.78),
+          0 0 42px rgba(255, 200, 180, 0.42),
+          0 2px 10px rgba(7, 11, 25, 0.85);
+      }
+    }
+
+    /* Botón discreto para repetir la animación */
+    #replayBtn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 230, 242, 0.18);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: rgba(255, 242, 248, 0.82);
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background 0.3s ease, border-color 0.3s ease, transform 0.2s ease, opacity 0.4s ease;
+    }
+
+    #replayBtn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 220, 238, 0.4);
+      color: #ffffff;
+    }
+
+    #replayBtn:active {
+      transform: scale(0.95);
+    }
+
+    /* Ajuste fino para pantallas muy bajas */
+    @media (max-height: 620px) {
+      #messageContainer {
+        bottom: 3.5vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Canvas principal para el cielo nocturno, partículas y el lirio -->
+  <canvas id="lilyCanvas" aria-label="Animación de un lirio abriéndose bajo un cielo estrellado"></canvas>
+
+  <!-- Botón discreto para volver a ver la animación -->
+  <button id="replayBtn" type="button" title="Volver a ver la animación">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5" />
+    </svg>
+    <span>Ver de nuevo</span>
+  </button>
+
+  <!-- Mensaje romántico que aparece cuando el lirio termina de abrirse -->
+  <div id="messageContainer" role="status" aria-live="polite">
+    <p class="romantic-quote text-lg sm:text-xl md:text-2xl px-2">
+      &ldquo;Como el lirio entre los espinos, así es mi amada entre las doncellas&rdquo;
+    </p>
+    <div class="ornament-line" aria-hidden="true">
+      <span class="line"></span>
+      <span class="dot"></span>
+      <span class="line"></span>
+    </div>
+    <p class="romantic-dedication text-3xl sm:text-4xl md:text-5xl">
+      Te amo como no te haces una idea Gruñoncita
+    </p>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONFIGURACIÓN INICIAL Y REFERENCIAS AL DOM
+      // =========================================================================
+      const canvas = document.getElementById('lilyCanvas');
+      const ctx = canvas.getContext('2d');
+      const messageContainer = document.getElementById('messageContainer');
+      const replayBtn = document.getElementById('replayBtn');
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Estado de la animación
+      const BLOOM_DURATION = 5800; // Duración de la apertura en milisegundos
+      const BLOOM_DELAY = 600;     // Pausa inicial breve antes de abrir
+      let startTime = performance.now();
+      let messageShown = false;
+
+      // Colecciones de elementos ambientales e interactivos
+      let stars = [];
+      let fireflies = [];
+      let touchSparks = [];
+
+      // =========================================================================
+      // 2. FUNCIONES DE EASING Y UTILIDADES MATEMÁTICAS
+      // =========================================================================
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function easeOutQuart(t) {
+        return 1 - Math.pow(1 - t, 4);
+      }
+
+      // =========================================================================
+      // 3. GENERACIÓN DEL ENTORNO (ESTRELLAS Y LUCIÉRNAGAS)
+      // =========================================================================
+      function initEnvironment() {
+        // Estrellas de fondo
+        const starCount = Math.floor((width * height) / 7500);
+        stars = [];
+        for (let i = 0; i < clamp(starCount, 55, 160); i++) {
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height * 0.85,
+            radius: Math.random() * 1.3 + 0.3,
+            baseAlpha: Math.random() * 0.55 + 0.15,
+            twinkleSpeed: Math.random() * 0.0022 + 0.0008,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        // Luciérnagas doradas y polvo de estrellas flotante
+        const fireflyCount = Math.floor(clamp(width / 28, 22, 48));
+        fireflies = [];
+        for (let i = 0; i < fireflyCount; i++) {
+          fireflies.push(createFirefly(true));
+        }
+      }
+
+      function createFirefly(randomY) {
+        const isGolden = Math.random() > 0.35;
+        return {
+          x: Math.random() * width,
+          y: randomY ? Math.random() * height : height + Math.random() * 60,
+          radius: Math.random() * 2.2 + 0.9,
+          speedY: Math.random() * 0.35 + 0.15,
+          swayAmp: Math.random() * 24 + 10,
+          swaySpeed: Math.random() * 0.0012 + 0.0005,
+          phase: Math.random() * Math.PI * 2,
+          pulseSpeed: Math.random() * 0.003 + 0.0015,
+          color: isGolden ? '255, 225, 155' : '255, 200, 232'
+        };
+      }
+
+      // =========================================================================
+      // 4. INTERACTIVIDAD: CHISPAS DE LUZ AL TOCAR O HACER CLIC
+      // =========================================================================
+      function spawnTouchSparks(x, y) {
+        const count = 14;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+          const speed = Math.random() * 2.1 + 0.7;
+          const isGold = Math.random() > 0.45;
+          touchSparks.push({
+            x: x,
+            y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.5,
+            radius: Math.random() * 2.4 + 1.1,
+            life: 1.0,
+            decay: Math.random() * 0.014 + 0.012,
+            color: isGold ? '255, 228, 168' : '255, 198, 230'
+          });
+        }
+      }
+
+      // =========================================================================
+      // 5. REDIMENSIONADO RESPONSIVO (SOPORTE HIDPI / RETINA)
+      // =========================================================================
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        initEnvironment();
+      }
+
+      // =========================================================================
+      // 6. DIBUJO DEL FONDO, HALO LUNAR Y PARTÍCULAS
+      // =========================================================================
+      function drawSkyAndHalo(time, bloom, flowerX, flowerY, scale) {
+        // Cielo nocturno romántico en degradado profundo
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+        skyGrad.addColorStop(0, '#060a18');
+        skyGrad.addColorStop(0.45, '#111635');
+        skyGrad.addColorStop(0.82, '#211438');
+        skyGrad.addColorStop(1, '#120d22');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Estrellas titilantes
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const twinkle = 0.55 + 0.45 * Math.sin(time * s.twinkleSpeed + s.phase);
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(245, 240, 255, ${s.baseAlpha * twinkle})`;
+          ctx.fill();
+        }
+
+        // Halo cálido y lunar detrás del lirio que crece al abrirse
+        const pulse = 1 + 0.04 * Math.sin(time * 0.0014);
+        const haloRadius = (150 + 130 * bloom) * scale * pulse;
+
+        const haloGrad = ctx.createRadialGradient(
+          flowerX, flowerY, 4 * scale,
+          flowerX, flowerY, haloRadius
+        );
+        haloGrad.addColorStop(0, `rgba(255, 240, 215, ${0.22 + 0.18 * bloom})`);
+        haloGrad.addColorStop(0.35, `rgba(245, 190, 225, ${0.11 + 0.11 * bloom})`);
+        haloGrad.addColorStop(0.7, `rgba(140, 110, 210, ${0.04 + 0.05 * bloom})`);
+        haloGrad.addColorStop(1, 'rgba(17, 22, 53, 0)');
+
+        ctx.fillStyle = haloGrad;
+        ctx.beginPath();
+        ctx.arc(flowerX, flowerY, haloRadius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function updateAndDrawFireflies(time) {
+        for (let i = 0; i < fireflies.length; i++) {
+          const f = fireflies[i];
+          f.y -= f.speedY;
+          const xOffset = Math.sin(time * f.swaySpeed + f.phase) * f.swayAmp;
+          const drawX = f.x + xOffset;
+
+          if (f.y < -30) {
+            fireflies[i] = createFirefly(false);
+            continue;
+          }
+
+          const alpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(time * f.pulseSpeed + f.phase));
+
+          // Resplandor exterior suave
+          const glow = ctx.createRadialGradient(drawX, f.y, 0, drawX, f.y, f.radius * 4.5);
+          glow.addColorStop(0, `rgba(${f.color}, ${alpha})`);
+          glow.addColorStop(0.4, `rgba(${f.color}, ${alpha * 0.35})`);
+          glow.addColorStop(1, `rgba(${f.color}, 0)`);
+
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(drawX, f.y, f.radius * 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Núcleo brillante
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.9})`;
+          ctx.beginPath();
+          ctx.arc(drawX, f.y, f.radius * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function updateAndDrawTouchSparks() {
+        for (let i = touchSparks.length - 1; i >= 0; i--) {
+          const p = touchSparks[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.97;
+          p.vy *= 0.97;
+          p.vy -= 0.015; // Flotación ligera hacia arriba
+          p.life -= p.decay;
+
+          if (p.life <= 0) {
+            touchSparks.splice(i, 1);
+            continue;
+          }
+
+          const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 3.8);
+          glow.addColorStop(0, `rgba(${p.color}, ${p.life})`);
+          glow.addColorStop(0.5, `rgba(${p.color}, ${p.life * 0.35})`);
+          glow.addColorStop(1, `rgba(${p.color}, 0)`);
+
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius * 3.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // =========================================================================
+      // 7. DIBUJO BOTÁNICO DEL LIRIO (TALLO, HOJAS, PÉTALOS Y ESTAMBRES)
+      // =========================================================================
+
+      /**
+       * Dibuja el tallo curvo y las hojas estilizadas del lirio con brisa suave.
+       */
+      function drawStemAndLeaves(flowerX, flowerY, scale, breeze) {
+        const stemBottomX = width * 0.5 - 12 * scale;
+        const stemBottomY = height + 20;
+        const cpX = flowerX - 28 * scale + breeze * 10;
+        const cpY = lerp(flowerY, stemBottomY, 0.45);
+
+        // Tallo principal con degradado verde botánico
+        const stemGrad = ctx.createLinearGradient(flowerX, flowerY, stemBottomX, stemBottomY);
+        stemGrad.addColorStop(0, '#4c7c48');
+        stemGrad.addColorStop(0.35, '#2b5432');
+        stemGrad.addColorStop(1, '#12291a');
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(flowerX, flowerY + 8 * scale);
+        ctx.quadraticCurveTo(cpX, cpY, stemBottomX, stemBottomY);
+        ctx.strokeStyle = stemGrad;
+        ctx.lineWidth = 6.2 * scale;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Brillo sutil a lo largo del tallo
+        ctx.beginPath();
+        ctx.moveTo(flowerX + 1.5 * scale, flowerY + 10 * scale);
+        ctx.quadraticCurveTo(cpX + 1.5 * scale, cpY, stemBottomX + 1.5 * scale, stemBottomY);
+        ctx.strokeStyle = 'rgba(150, 215, 130, 0.18)';
+        ctx.lineWidth = 1.6 * scale;
+        ctx.stroke();
+
+        // Hojas alargadas de lirio a distintas alturas del tallo
+        const leaves = [
+          { t: 0.24, side: -1, len: 105, width: 22, angle: -0.58 },
+          { t: 0.34, side: 1,  len: 118, width: 24, angle: 0.52 },
+          { t: 0.50, side: -1, len: 128, width: 25, angle: -0.46 },
+          { t: 0.62, side: 1,  len: 112, width: 22, angle: 0.44 }
+        ];
+
+        for (let i = 0; i < leaves.length; i++) {
+          const lf = leaves[i];
+          // Punto sobre la curva cuadrática del tallo
+          const invT = 1 - lf.t;
+          const lx = invT * invT * flowerX + 2 * invT * lf.t * cpX + lf.t * lf.t * stemBottomX;
+          const ly = invT * invT * (flowerY + 8 * scale) + 2 * invT * lf.t * cpY + lf.t * lf.t * stemBottomY;
+
+          drawLeaf(lx, ly, lf.len * scale, lf.width * scale, lf.angle + breeze * 0.045 * lf.side, lf.side);
+        }
+
+        // Pequeño cáliz/receptáculo verde en la base de la flor
+        ctx.beginPath();
+        ctx.ellipse(flowerX, flowerY + 6 * scale, 9 * scale, 12 * scale, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#3c6b3a';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawLeaf(x, y, length, maxWidth, angle, side) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+
+        const grad = ctx.createLinearGradient(0, 0, side * length, -length * 0.35);
+        grad.addColorStop(0, '#1f4226');
+        grad.addColorStop(0.55, '#35663a');
+        grad.addColorStop(1, '#588c52');
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(
+          side * length * 0.35, -maxWidth * 1.1,
+          side * length * 0.78, -maxWidth * 0.65,
+          side * length, -length * 0.18
+        );
+        ctx.bezierCurveTo(
+          side * length * 0.72, maxWidth * 0.55,
+          side * length * 0.32, maxWidth * 0.45,
+          0, 4
+        );
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Nervadura central de la hoja
+        ctx.beginPath();
+        ctx.moveTo(0, 1);
+        ctx.quadraticCurveTo(side * length * 0.5, -maxWidth * 0.18, side * length * 0.92, -length * 0.16);
+        ctx.strokeStyle = 'rgba(175, 230, 160, 0.28)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      /**
+       * Dibuja un pétalo individual de lirio con degradado nacarado,
+       * nervadura central sutil y pecas botánicas cerca del corazón.
+       */
+      function drawLilyPetal(opts) {
+        const {
+          length,
+          widthFactor,
+          angle,
+          openAmount,
+          isInner,
+          scale,
+          freckleSeed
+        } = opts;
+
+        ctx.save();
+        ctx.rotate(angle);
+
+        // Escala de apertura del pétalo (cuando está cerrado es más estrecho y alargado)
+        const pLen = length * lerp(0.84, 1.0, openAmount);
+        const pWidth = length * widthFactor * lerp(0.42, 1.0, openAmount);
+        const tipCurve = lerp(0.02, 0.1, openAmount) * pLen * (isInner ? 0.8 : 1.1);
+
+        // Degradado nacarado: corazón verde-dorado -> blanco marfil -> rosa pastel/lavanda
+        const petalGrad = ctx.createLinearGradient(0, 0, 0, -pLen);
+        petalGrad.addColorStop(0, '#d8ee9a');
+        petalGrad.addColorStop(0.14, '#fff8e2');
+        petalGrad.addColorStop(0.55, '#fffdfe');
+        petalGrad.addColorStop(0.84, isInner ? '#fad4e6' : '#f2c3df');
+        petalGrad.addColorStop(1, isInner ? '#ebadd0' : '#dfa5cc');
+
+        // Silueta orgánica del pétalo de lirio
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        // Lado izquierdo
+        ctx.bezierCurveTo(
+          -pWidth * 0.72, -pLen * 0.24,
+          -pWidth * 0.92, -pLen * 0.66,
+          tipCurve * 0.15, -pLen
+        );
+        // Lado derecho
+        ctx.bezierCurveTo(
+          pWidth * 0.92, -pLen * 0.66,
+          pWidth * 0.72, -pLen * 0.24,
+          0, 0
+        );
+        ctx.closePath();
+
+        // Sombra suave para dar volumen y profundidad entre capas
+        ctx.shadowColor = 'rgba(18, 10, 38, 0.35)';
+        ctx.shadowBlur = 12 * scale;
+        ctx.shadowOffsetY = 3 * scale;
+        ctx.fillStyle = petalGrad;
+        ctx.fill();
+
+        // Quitar sombra para detalles internos finos
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+
+        // Borde luminoso sutil
+        ctx.strokeStyle = 'rgba(255, 240, 248, 0.55)';
+        ctx.lineWidth = 0.9 * scale;
+        ctx.stroke();
+
+        // Nervadura central delicada
+        ctx.beginPath();
+        ctx.moveTo(0, -pLen * 0.05);
+        ctx.quadraticCurveTo(tipCurve * 0.08, -pLen * 0.5, tipCurve * 0.12, -pLen * 0.92);
+        const veinGrad = ctx.createLinearGradient(0, 0, 0, -pLen);
+        veinGrad.addColorStop(0, 'rgba(165, 205, 110, 0.55)');
+        veinGrad.addColorStop(0.45, 'rgba(240, 175, 205, 0.32)');
+        veinGrad.addColorStop(1, 'rgba(230, 150, 195, 0.08)');
+        ctx.strokeStyle = veinGrad;
+        ctx.lineWidth = 1.4 * scale;
+        ctx.stroke();
+
+        // Pecas botánicas diminutas cerca de la garganta del lirio (visibles al abrirse)
+        if (openAmount > 0.25) {
+          const freckleAlpha = clamp((openAmount - 0.25) / 0.5, 0, 1) * 0.55;
+          ctx.fillStyle = `rgba(175, 58, 110, ${freckleAlpha})`;
+          const dots = 9;
+          for (let i = 0; i < dots; i++) {
+            const hash = Math.sin(freckleSeed * 12.9898 + i * 78.233) * 43758.5453;
+            const rand1 = hash - Math.floor(hash);
+            const hash2 = Math.sin(freckleSeed * 45.164 + i * 29.113) * 23421.631;
+            const rand2 = hash2 - Math.floor(hash2);
+
+            const fy = -pLen * (0.16 + rand1 * 0.34);
+            const spread = pWidth * 0.34 * (1 - Math.abs(fy / pLen - 0.3) * 1.4);
+            const fx = (rand2 - 0.5) * 2 * spread;
+            const r = (0.85 + (i % 3) * 0.35) * scale;
+
+            ctx.beginPath();
+            ctx.ellipse(fx, fy, r * 0.8, r * 1.35, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      /**
+       * Dibuja los 6 estambres con anteras doradas/ámbar y el pistilo central.
+       */
+      function drawStamensAndPistil(bloom, scale, breeze) {
+        if (bloom < 0.18) return;
+
+        const emerge = easeOutQuart(clamp((bloom - 0.18) / 0.82, 0, 1));
+        const stamenCount = 6;
+
+        ctx.save();
+
+        // 6 estambres dispuestos en abanico elegante
+        for (let i = 0; i < stamenCount; i++) {
+          const norm = (i / (stamenCount - 1)) - 0.5; // -0.5 a 0.5
+          const baseAngle = norm * 1.15 * emerge + breeze * 0.03;
+          const len = (52 + (i % 2 === 0 ? 10 : 0)) * scale * emerge;
+          const curve = norm * 24 * scale * emerge;
+
+          const tipX = Math.sin(baseAngle) * len + curve * 0.35;
+          const tipY = -Math.cos(baseAngle) * len;
+
+          // Filamento delicado
+          ctx.beginPath();
+          ctx.moveTo(0, -2 * scale);
+          ctx.quadraticCurveTo(curve * 0.5, tipY * 0.55, tipX, tipY);
+          const filGrad = ctx.createLinearGradient(0, 0, tipX, tipY);
+          filGrad.addColorStop(0, '#c8e68c');
+          filGrad.addColorStop(0.7, '#fff6df');
+          filGrad.addColorStop(1, '#f4d3a1');
+          ctx.strokeStyle = filGrad;
+          ctx.lineWidth = 1.5 * scale;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          // Antera dorada/ámbar con brillo sutil de polen
+          ctx.save();
+          ctx.translate(tipX, tipY);
+          ctx.rotate(baseAngle + 0.45 * (norm >= 0 ? 1 : -1));
+
+          ctx.shadowColor = 'rgba(255, 195, 90, 0.65)';
+          ctx.shadowBlur = 8 * scale;
+          ctx.fillStyle = '#d9822b';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 2.6 * scale * emerge, 6.2 * scale * emerge, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Toque dorado luminoso en la antera
+          ctx.fillStyle = '#ffd97d';
+          ctx.beginPath();
+          ctx.ellipse(-0.5 * scale, -0.8 * scale, 1.1 * scale * emerge, 3.6 * scale * emerge, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Pistilo central
+        const pistilLen = 68 * scale * emerge;
+        const pTipX = breeze * 3 * scale;
+        const pTipY = -pistilLen;
+
+        ctx.beginPath();
+        ctx.moveTo(0, -2 * scale);
+        ctx.quadraticCurveTo(pTipX * 0.4, pTipY * 0.5, pTipX, pTipY);
+        ctx.strokeStyle = '#d4eb98';
+        ctx.lineWidth = 2.1 * scale;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Estigma trilobulado en la punta del pistilo
+        ctx.fillStyle = '#f5e8b0';
+        ctx.beginPath();
+        ctx.arc(pTipX, pTipY, 3.4 * scale * emerge, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      /**
+       * Dibuja el lirio completo (capas de pétalos + estambres + corazón luminoso).
+       */
+      function drawLilyFlower(flowerX, flowerY, scale, bloom, time, breeze) {
+        ctx.save();
+        ctx.translate(flowerX, flowerY);
+
+        // Movimiento muy delicado de respiración una vez abierto
+        const breath = 1 + 0.015 * Math.sin(time * 0.0018) * bloom;
+        ctx.scale(breath, breath);
+        ctx.rotate(breeze * 0.035);
+
+        const basePetalLen = 112 * scale;
+
+        // Apertura escalonada: pétalos externos abren ligeramente antes que los internos
+        const outerOpen = easeInOutCubic(clamp(bloom * 1.08, 0, 1));
+        const innerOpen = easeInOutCubic(clamp((bloom - 0.1) / 0.9, 0, 1));
+
+        // 1) Capa trasera / externa (3 pétalos)
+        const outerAngles = [
+          lerp(-0.14, -1.22, outerOpen),
+          lerp(0.14, 1.22, outerOpen),
+          lerp(0, 0, outerOpen) // Pétalo superior central trasero
+        ];
+
+        // Dibujar primero el pétalo superior trasero, luego los dos laterales externos
+        drawLilyPetal({
+          length: basePetalLen * 1.04,
+          widthFactor: 0.34,
+          angle: outerAngles[2],
+          openAmount: outerOpen,
+          isInner: false,
+          scale,
+          freckleSeed: 1.7
+        });
+
+        drawLilyPetal({
+          length: basePetalLen * 1.0,
+          widthFactor: 0.33,
+          angle: outerAngles[0],
+          openAmount: outerOpen,
+          isInner: false,
+          scale,
+          freckleSeed: 2.3
+        });
+
+        drawLilyPetal({
+          length: basePetalLen * 1.0,
+          widthFactor: 0.33,
+          angle: outerAngles[1],
+          openAmount: outerOpen,
+          isInner: false,
+          scale,
+          freckleSeed: 3.1
+        });
+
+        // 2) Capa interna (3 pétalos más anchos y luminosos)
+        const innerAngles = [
+          lerp(-0.08, -0.62, innerOpen),
+          lerp(0.08, 0.62, innerOpen),
+          lerp(0.02, 0.0, innerOpen) // Pétalo frontal inferior/central que se abre hacia abajo/adelante
+        ];
+
+        drawLilyPetal({
+          length: basePetalLen * 0.96,
+          widthFactor: 0.38,
+          angle: innerAngles[0],
+          openAmount: innerOpen,
+          isInner: true,
+          scale,
+          freckleSeed: 4.9
+        });
+
+        drawLilyPetal({
+          length: basePetalLen * 0.96,
+          widthFactor: 0.38,
+          angle: innerAngles[1],
+          openAmount: innerOpen,
+          isInner: true,
+          scale,
+          freckleSeed: 5.5
+        });
+
+        // 3) Estambres y pistilo emergiendo del corazón
+        drawStamensAndPistil(bloom, scale, breeze);
+
+        // 4) Pétalo frontal inferior (se despliega suavemente hacia abajo para dar efecto 3D real)
+        if (innerOpen > 0.05) {
+          ctx.save();
+          // Al inicio cubre el frente del capullo hacia arriba; al abrirse se inclina hacia abajo
+          const frontScaleY = lerp(0.92, -0.78, innerOpen);
+          ctx.scale(1, frontScaleY);
+          drawLilyPetal({
+            length: basePetalLen * 0.86,
+            widthFactor: 0.39,
+            angle: 0,
+            openAmount: innerOpen,
+            isInner: true,
+            scale,
+            freckleSeed: 6.8
+          });
+          ctx.restore();
+        }
+
+        // 5) Destello cálido en el corazón del lirio
+        const coreGlow = ctx.createRadialGradient(0, -6 * scale, 1, 0, -6 * scale, 34 * scale * (0.4 + 0.6 * bloom));
+        coreGlow.addColorStop(0, `rgba(255, 248, 195, ${0.42 * bloom})`);
+        coreGlow.addColorStop(0.5, `rgba(215, 240, 150, ${0.16 * bloom})`);
+        coreGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = coreGlow;
+        ctx.beginPath();
+        ctx.arc(0, -6 * scale, 34 * scale, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 8. BUCLE PRINCIPAL DE ANIMACIÓN (60 FPS)
+      // =========================================================================
+      function animate(now) {
+        const elapsed = now - startTime;
+        const rawProgress = clamp((elapsed - BLOOM_DELAY) / BLOOM_DURATION, 0, 1);
+        const bloom = easeInOutCubic(rawProgress);
+
+        // Mostrar el mensaje suavemente cuando el lirio termina de abrirse
+        if (rawProgress >= 0.94 && !messageShown) {
+          messageShown = true;
+          messageContainer.classList.add('visible');
+        }
+
+        // Escala responsiva adaptada a móvil y escritorio
+        const minDim = Math.min(width, height);
+        const scale = clamp(minDim / 520, 0.62, 1.28);
+
+        // Posición protagonista del lirio (centro superior/medio, dejando espacio al mensaje)
+        const breeze = Math.sin(now * 0.0011) * 0.8 + Math.sin(now * 0.0005) * 0.4;
+        const flowerX = width * 0.5 + breeze * 4 * scale;
+        const flowerY = height * 0.44;
+
+        // 1. Fondo y halo lunar
+        drawSkyAndHalo(now, bloom, flowerX, flowerY, scale);
+
+        // 2. Tallo y hojas
+        drawStemAndLeaves(flowerX, flowerY, scale, breeze);
+
+        // 3. Flor del lirio
+        drawLilyFlower(flowerX, flowerY, scale, bloom, now, breeze);
+
+        // 4. Luciérnagas y chispas interactivas por encima para dar profundidad mágica
+        updateAndDrawFireflies(now);
+        updateAndDrawTouchSparks();
+
+        requestAnimationFrame(animate);
+      }
+
+      // =========================================================================
+      // 9. EVENTOS DE USUARIO Y REINICIO
+      // =========================================================================
+      function resetAnimation() {
+        startTime = performance.now();
+        messageShown = false;
+        messageContainer.classList.remove('visible');
+      }
+
+      replayBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        resetAnimation();
+      });
+
+      canvas.addEventListener('pointerdown', function (e) {
+        spawnTouchSparks(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // Iniciar cuando la ventana esté lista
+      window.onload = function () {
+        resizeCanvas();
+        startTime = performance.now();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
